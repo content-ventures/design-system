@@ -1381,7 +1381,8 @@ export function Calendar({
  * Período num controle só, em dois segmentos (início → término) e a duração ao fim.
  * O calendário mostra dois meses (um abaixo de 640 px). O segmento clicado diz qual ponta o
  * próximo clique define: pelo início, o clique define o início e passa ao término; pelo término,
- * define o término e fecha (antes do início, as pontas trocam). Cada clique já confirma —
+ * define o término e fecha (antes do início, o clique vira o início e o término continua em
+ * escolha). Cada clique já confirma —
  * não há "Aplicar"; o rodapé resume o período e oferece "Limpar".
  */
 export function DateRangePicker({
@@ -1459,7 +1460,13 @@ export function DateRangePicker({
       setAnchor('end');
       return;
     }
-    onChange(date < from ? { start: date, end: from } : { start: from, end: date });
+    // Antes do início, o clique recomeça o período por ele (como escolher o início) e segue no
+    // término: trocar as pontas fazia do início antigo um término que ninguém pediu.
+    if (date < from) {
+      onChange({ start: date, end: to && date <= to ? to : '' });
+      return;
+    }
+    onChange({ start: from, end: date });
     close(true, 'end');
   }
 

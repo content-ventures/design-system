@@ -163,3 +163,48 @@ describe('DateRangePicker labels', () => {
     await waitFor(() => expect(box).toHaveAccessibleDescription(/15 de novembro de 2026/i));
   });
 });
+
+describe('DateRangePicker: término antes do início', () => {
+  it('recomeça o período pelo dia escolhido e segue esperando o término', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <DateRangePicker
+        start="2026-11-01"
+        end="2026-11-30"
+        aria-label="Período personalizado"
+        startLabel="Início"
+        endLabel="Término"
+        onChange={onChange}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Término/ }));
+    await user.click(await showDay(user, '2025-11-30'));
+
+    // O início antigo (01/11/2026) não vira término: o término de antes fica, porque vem depois.
+    expect(onChange).toHaveBeenLastCalledWith({ start: '2025-11-30', end: '2026-11-30' });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('depois do início, o clique define o término e fecha', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <DateRangePicker
+        start="2026-11-01"
+        end="2026-11-30"
+        aria-label="Período personalizado"
+        startLabel="Início"
+        endLabel="Término"
+        onChange={onChange}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: /Término/ }));
+    await user.click(await showDay(user, '2026-11-20'));
+
+    expect(onChange).toHaveBeenLastCalledWith({ start: '2026-11-01', end: '2026-11-20' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+});
