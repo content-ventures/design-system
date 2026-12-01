@@ -981,8 +981,13 @@ button.groupLabel[aria-expanded='false'] svg {
   .topItem[data-phone='hide'] {
     display: none;
   }
+  /* As ações encolhem até o que cabe: um conteúdo largo (o marcador de uma visão, por exemplo)
+     corta por dentro (o item precisa de `min-width: 0`) em vez de empurrar o topo para fora da
+     janela. O sino e a conta guardam a largura mínima do conteúdo, os 44 px do alvo. */
   .topActions {
     gap: 4px;
+    min-width: 0;
+    flex-shrink: 1;
   }
   .topbar .menuButton,
   .topbar .bell button {

@@ -4,6 +4,13 @@ Todas as mudanças relevantes deste pacote serão registradas aqui.
 
 O projeto segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [0.9.8] - 2026-12-01
+
+### Fixed
+
+- `AppShell` top bar, on phones (topbar container up to 640 px): the actions area can now shrink. Wide content in `actions` (a "viewing as" marker, for example) truncates inside it instead of pushing the top bar 17 to 19 px past a 375 px window. The bell and the account keep their 44 px targets. To truncate, the action item needs `min-width: 0`.
+- `DateRangePicker`: while the end is being chosen, a day before the start now restarts the range from that day and keeps waiting for the end. The old start no longer becomes the end. The end stays when it is after the new start.
+
 ## [0.9.7] - 2026-11-27
 
 ### Fixed
